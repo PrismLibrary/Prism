@@ -36,6 +36,10 @@
   </Folder>
   <Folder Name="/src/Uno/Prism.DryIoc.Uno/" />
   <Folder Name="/src/Uno/Prism.Uno/" />
+  <Folder Name="/src/WinUI/">
+    <Project Path="src/WinUI/Prism.WinUI/Prism.WinUI.csproj" />
+    <Project Path="src/WinUI/Prism.DryIoc.WinUI/Prism.DryIoc.WinUI.csproj" />
+  </Folder>
   <Folder Name="/src/Wpf/">
     <Project Path="src/Wpf/Prism.DryIoc.Wpf/Prism.DryIoc.Wpf.csproj" />
     <Project Path="src/Wpf/Prism.Unity.Wpf/Prism.Unity.Wpf.csproj" />
@@ -57,6 +61,9 @@
   <Folder Name="/tests/Uno/">
     <Project Path="tests/Uno/Prism.DryIoc.Uno.WinUI.Tests/Prism.DryIoc.Uno.WinUI.Tests.csproj" />
     <Project Path="tests/Uno/Prism.Uno.WinUI.Tests/Prism.Uno.WinUI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/WinUI/">
+    <Project Path="tests/WinUI/Prism.WinUI.Tests/Prism.WinUI.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Wpf/">
     <Project Path="tests/Wpf/Prism.Container.Wpf.Shared/Prism.Container.Wpf.Shared.shproj" />
