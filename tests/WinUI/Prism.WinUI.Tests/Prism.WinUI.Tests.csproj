@@ -26,5 +26,9 @@
     <Compile Include="../../Wpf/Prism.Wpf.Tests/Regions/RegionBehaviorFactoryFixture.cs" Link="Shared/RegionBehaviorFactoryFixture.cs" />
     <Compile Include="../../Wpf/Prism.Wpf.Tests/Mocks/MockRegionBehavior.cs" Link="Shared/MockRegionBehavior.cs" />
     <Compile Include="../../Wpf/Prism.Wpf.Tests/Mocks/MockRegionBehaviorB.cs" Link="Shared/MockRegionBehaviorB.cs" />
+    <Compile Include="../../Wpf/Prism.Wpf.Tests/ExceptionAssert.cs" Link="Shared/ExceptionAssert.cs" />
+    <Compile Include="../../Wpf/Prism.Wpf.Tests/Regions/NavigationContextFixture.cs" Link="Shared/NavigationContextFixture.cs" />
+    <Compile Include="../../Wpf/Prism.Wpf.Tests/Regions/NavigationAsyncExtensionsFixture.cs" Link="Shared/NavigationAsyncExtensionsFixture.cs" />
+    <Compile Include="../../Wpf/Prism.Wpf.Tests/Regions/RegionManagerRequestNavigateFixture.cs" Link="Shared/RegionManagerRequestNavigateFixture.cs" />
   </ItemGroup>
 </Project>

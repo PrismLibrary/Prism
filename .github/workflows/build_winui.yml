@@ -20,7 +20,9 @@ on:
       - 'src/WinUI/**'
       - 'tests/WinUI/**'
       - tests/Directory.Build.targets
-      - tests/Wpf/Prism.Wpf.Tests/Regions/RegionNavigationJournalFixture.cs
+      - tests/Wpf/Prism.Wpf.Tests/ExceptionAssert.cs
+      - 'tests/Wpf/Prism.Wpf.Tests/Mocks/MockRegionBehavior*.cs'
+      - 'tests/Wpf/Prism.Wpf.Tests/Regions/**'
       - xunit.runner.json
 
 jobs:
