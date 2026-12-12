@@ -10,7 +10,10 @@
 
   <StackPanel Padding="12" Spacing="12">
     <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+    <StackPanel
+        Orientation="Horizontal"
+        HorizontalAlignment="Right"
+        Spacing="8">
       <Button Content="Cancel" Command="{Binding CancelCommand}" />
       <Button Content="OK" Command="{Binding AcceptCommand}" />
     </StackPanel>

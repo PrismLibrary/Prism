@@ -11,6 +11,9 @@
   <StackPanel Padding="12" Spacing="8">
     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
     <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
-    <Button Content="OK" HorizontalAlignment="Right" Command="{Binding CloseCommand}" />
+    <Button
+        Content="OK"
+        HorizontalAlignment="Right"
+        Command="{Binding CloseCommand}" />
   </StackPanel>
 </UserControl>

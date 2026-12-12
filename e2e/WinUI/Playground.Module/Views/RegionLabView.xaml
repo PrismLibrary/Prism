@@ -8,9 +8,15 @@
     mc:Ignorable="d"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
 
-  <ScrollViewer Padding="24" HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto">
+  <ScrollViewer
+      Padding="24"
+      HorizontalScrollMode="Enabled"
+      HorizontalScrollBarVisibility="Auto">
     <StackPanel Spacing="16">
-      <TextBlock Text="Region lab" FontSize="28" FontWeight="SemiBold" />
+      <TextBlock
+          Text="Region lab"
+          FontSize="28"
+          FontWeight="SemiBold" />
       <TextBlock TextWrapping="Wrap" IsTextSelectionEnabled="True">
         DetailRegion is a nested ContentControl region.
       </TextBlock>
@@ -19,11 +25,21 @@
         <Button Content="Beta detail" Command="{Binding OpenBetaCommand}" />
         <Button Content="Back in detail region" Command="{Binding GoBackDetailCommand}" />
       </StackPanel>
-      <TextBlock TextWrapping="Wrap" IsTextSelectionEnabled="True" Opacity="0.85">
+      <TextBlock
+          TextWrapping="Wrap"
+          IsTextSelectionEnabled="True"
+          Opacity="0.85">
         Open Alpha, then Beta. Use “Back in detail region” to return to Alpha. The shell’s back button uses the ContentRegion journal.
       </TextBlock>
-      <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" Padding="8" MinHeight="220">
-        <ContentControl prism:RegionManager.RegionName="DetailRegion" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+      <Border
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1"
+          Padding="8"
+          MinHeight="220">
+        <ContentControl
+            prism:RegionManager.RegionName="DetailRegion"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch" />
       </Border>
     </StackPanel>
   </ScrollViewer>
