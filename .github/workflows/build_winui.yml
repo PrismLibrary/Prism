@@ -1,0 +1,40 @@
+name: build_winui
+
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - .github/workflows/build_winui.yml
+      - Directory.Build.props
+      - Directory.Build.targets
+      - Directory.Packages.props
+      - global.json
+      - src/Directory.Build.props
+      - src/Directory.Build.targets
+      - 'src/Prism.Core/**'
+      - 'src/Prism.Events/**'
+      - 'src/Wpf/**'
+      - 'src/Uno/Prism.Uno/**'
+      - 'src/Maui/Prism.Maui/Modularity/**'
+      - 'src/WinUI/**'
+      - 'tests/WinUI/**'
+      - tests/Directory.Build.targets
+      - tests/Wpf/Prism.Wpf.Tests/ExceptionAssert.cs
+      - 'tests/Wpf/Prism.Wpf.Tests/Mocks/MockRegionBehavior*.cs'
+      - 'tests/Wpf/Prism.Wpf.Tests/Regions/**'
+      - xunit.runner.json
+
+jobs:
+  build-prism-winui:
+    uses: avantipoint/workflow-templates/.github/workflows/dotnet-build.yml@61adf86e5d3b2836b2b76fdb67cb71076521a9d7
+    with:
+      name: Build and test native Prism.WinUI
+      solution-path: tests/WinUI/Prism.WinUI.Tests/Prism.WinUI.Tests.csproj
+      test-projects: tests/WinUI/Prism.WinUI.Tests/Prism.WinUI.Tests.csproj
+      dotnet-version: 10.0.x
+      artifact-name: NativeWinUI
+    secrets:
+      nugetFeedUrl: ${{ secrets.IN_HOUSE_NUGET_FEED }}
+      nugetUserName: ${{ secrets.IN_HOUSE_USER }}
+      nugetToken: ${{ secrets.IN_HOUSE_API_KEY }}
