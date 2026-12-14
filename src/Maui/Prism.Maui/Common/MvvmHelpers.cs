@@ -2,6 +2,7 @@
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Prism.Dialogs;
 using Prism.Navigation;
 using Prism.Navigation.Regions;
@@ -14,6 +15,13 @@ namespace Prism.Common;
 /// <summary>Dispatches navigation and lifecycle callbacks to views, view models, and child regions.</summary>
 public static class MvvmHelpers
 {
+    private static readonly ConditionalWeakTable<NavigationPage, DeviceBackRequest> DeviceBackRequests = new();
+
+    private sealed class DeviceBackRequest
+    {
+        internal int InProgress;
+    }
+
     /// <summary>Invokes an action on each matching view, binding context, and child region view.</summary>
     /// <typeparam name="T">The callback contract to find.</typeparam>
     /// <param name="view">The view to inspect; null produces no callbacks.</param>
@@ -458,20 +466,36 @@ public static class MvvmHelpers
     /// <summary>Routes a platform back request through Prism navigation confirmation and callbacks.</summary>
     /// <param name="navigationPage">The navigation page receiving the back request.</param>
     /// <returns>A task completing after the back request is handled.</returns>
-    /// <remarks>A pending modal confirmation prevents a duplicate request. An attempt to pop the application's main page quits the application.</remarks>
+    /// <remarks>Repeated device requests are ignored until the pending Back operation finishes. An attempt to pop the application's main page quits the application.</remarks>
     public static async Task HandleNavigationPageGoBack(NavigationPage navigationPage)
     {
-        if (navigationPage.GetParentWindow() is PrismWindow window &&
-            window.IsModalConfirmationPending(navigationPage))
+        if (navigationPage.CurrentPage is not Page currentPage ||
+            (navigationPage.GetParentWindow() is PrismWindow window &&
+             window.IsModalConfirmationPending(navigationPage)))
         {
             return;
         }
 
-        var navigationService = Navigation.Xaml.Navigation.GetNavigationService(navigationPage.CurrentPage);
-        var result = await navigationService.GoBackAsync();
-        if (result.Exception is NavigationException { Message: NavigationException.CannotPopApplicationMainPage })
+        // A queued request would use a service scoped to the same page, even
+        // after the first request pops that page and destroys its scope.
+        var request = DeviceBackRequests.GetOrCreateValue(navigationPage);
+        if (Interlocked.Exchange(ref request.InProgress, 1) != 0)
         {
-            Application.Current?.Quit();
+            return;
+        }
+
+        try
+        {
+            var navigationService = Navigation.Xaml.Navigation.GetNavigationService(currentPage);
+            var result = await navigationService.GoBackAsync();
+            if (result.Exception is NavigationException { Message: NavigationException.CannotPopApplicationMainPage })
+            {
+                Application.Current?.Quit();
+            }
+        }
+        finally
+        {
+            Interlocked.Exchange(ref request.InProgress, 0);
         }
     }
 
