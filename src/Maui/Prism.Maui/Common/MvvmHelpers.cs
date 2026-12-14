@@ -3,6 +3,8 @@ using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Prism.Dialogs;
 using Prism.Navigation;
 using Prism.Navigation.Regions;
@@ -481,6 +483,7 @@ public static class MvvmHelpers
         var request = DeviceBackRequests.GetOrCreateValue(navigationPage);
         if (Interlocked.Exchange(ref request.InProgress, 1) != 0)
         {
+            LogIgnoredDeviceBack(navigationPage, currentPage, "MAUI");
             return;
         }
 
@@ -497,6 +500,21 @@ public static class MvvmHelpers
         {
             Interlocked.Exchange(ref request.InProgress, 0);
         }
+    }
+
+    internal static void LogIgnoredDeviceBack(NavigationPage navigationPage, Page currentPage, string input)
+    {
+        var logger = currentPage.Handler?.MauiContext?.Services
+            .GetService<ILoggerFactory>()?.CreateLogger(typeof(MvvmHelpers));
+        if (logger is null || !logger.IsEnabled(LogLevel.Debug))
+            return;
+
+        var stack = navigationPage.Navigation.NavigationStack;
+        var previousPage = stack.Count > 1 && ReferenceEquals(stack[^1], currentPage)
+            ? stack[^2].GetType().Name
+            : "(unavailable)";
+        logger.LogDebug("Ignored {NavigationSource} Back ({BackInput}, pending): {CurrentPage}; previous: {PreviousPage}.",
+            PageNavigationSource.Device, input, currentPage.GetType().Name, previousPage);
     }
 
     /// <summary>Routes dismissal of a navigation page through a modal back navigation request.</summary>

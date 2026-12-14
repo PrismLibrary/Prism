@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+using Moq;
 using Prism.Common;
 using Prism.DryIoc.Maui.Tests.Mocks.Views;
 using Prism.Events;
@@ -8,15 +10,30 @@ namespace Prism.DryIoc.Maui.Tests.Fixtures.Navigation;
 public class DeviceBackTests(ITestOutputHelper output) : TestBase(output)
 {
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task RepeatedBackWhileConfirmationIsPending_DoesNotQueueAnotherPop(bool allow)
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    public async Task RepeatedBackWhileConfirmationIsPending_DoesNotQueueAnotherPop(bool allow, bool withLogger)
     {
         var app = CreateBuilder(prism => prism.RegisterTypes(registry => registry.RegisterForNavigation<MockPendingPage>())
             .CreateWindow("NavigationPage/MockViewA/MockPendingPage")).Build();
         var window = GetWindow(app);
         var navigation = Assert.IsAssignableFrom<NavigationPage>(window.Page);
         var page = Assert.IsType<MockPendingPage>(navigation.CurrentPage);
+        var logger = new Mock<ILogger>();
+        if (withLogger)
+        {
+            logger.Setup(x => x.IsEnabled(LogLevel.Debug)).Returns(true);
+            var factory = new Mock<ILoggerFactory>();
+            factory.Setup(x => x.CreateLogger(typeof(MvvmHelpers).FullName)).Returns(logger.Object);
+            var services = new Mock<IServiceProvider>();
+            services.Setup(x => x.GetService(typeof(ILoggerFactory))).Returns(factory.Object);
+            var handler = new Mock<IViewHandler>();
+            handler.SetupGet(x => x.MauiContext).Returns(new MauiContext(services.Object));
+            page.Handler = handler.Object;
+        }
+
         var events = new List<NavigationRequestContext>();
         var aggregator = page.GetContainerProvider().Resolve<IEventAggregator>().GetEvent<NavigationRequestEvent>();
         var token = aggregator.Subscribe(events.Add);
@@ -50,6 +67,14 @@ public class DeviceBackTests(ITestOutputHelper output) : TestBase(output)
 
             Assert.IsType<MockViewA>(navigation.CurrentPage);
             Assert.Equal(1, page.Destroyed);
+
+            var logs = logger.Invocations.Where(x => x.Method.Name == nameof(ILogger.Log)).ToArray();
+            Assert.Equal(withLogger ? repeated.Length : 0, logs.Length);
+            Assert.All(logs, log =>
+            {
+                Assert.Equal(LogLevel.Debug, log.Arguments[0]);
+                Assert.Equal("Ignored Device Back (MAUI, pending): MockPendingPage; previous: MockViewA.", log.Arguments[2].ToString());
+            });
         }
         finally
         {

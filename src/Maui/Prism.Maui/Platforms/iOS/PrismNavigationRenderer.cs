@@ -55,7 +55,7 @@ internal sealed class PrismNavigationRenderer : NavigationRenderer
         {
             // Confirmation may be asynchronous. Keep both stacks intact until
             // Prism approves the request, then use its normal pop transition.
-            renderer.RequestBack();
+            renderer.RequestBack("iOS swipe");
             return false;
         }
     }
@@ -68,11 +68,11 @@ internal sealed class PrismNavigationRenderer : NavigationRenderer
             _managedPopDepth > 0)
             return true;
 
-        RequestBack();
+        RequestBack("iOS nav bar");
         return false;
     }
 
-    private void RequestBack()
+    private void RequestBack(string source)
     {
         if (_disposed || _managedPopDepth > 0)
             return;
@@ -80,27 +80,30 @@ internal sealed class PrismNavigationRenderer : NavigationRenderer
         if (Element is not NavigationPage navigationPage || navigationPage.Navigation.NavigationStack.Count < 2)
             return;
 
-        if (!_backPending)
+        var currentPage = navigationPage.CurrentPage;
+        if (_backPending)
         {
-            var currentPage = navigationPage.CurrentPage;
-            if (currentPage.SendBackButtonPressed())
-                return;
-            _backPending = true;
-            // Let UIKit finish this callback before Prism starts a managed pop,
-            // including when confirmation completes synchronously.
-            BeginInvokeOnMainThread(async () =>
-            {
-                try
-                {
-                    if (!_disposed && navigationPage.CurrentPage == currentPage)
-                        await MvvmHelpers.HandleNavigationPageGoBack(navigationPage);
-                }
-                finally
-                {
-                    _backPending = false;
-                }
-            });
+            MvvmHelpers.LogIgnoredDeviceBack(navigationPage, currentPage, source);
+            return;
         }
+
+        if (currentPage.SendBackButtonPressed())
+            return;
+        _backPending = true;
+        // Let UIKit finish this callback before Prism starts a managed pop,
+        // including when confirmation completes synchronously.
+        BeginInvokeOnMainThread(async () =>
+        {
+            try
+            {
+                if (!_disposed && navigationPage.CurrentPage == currentPage)
+                    await MvvmHelpers.HandleNavigationPageGoBack(navigationPage);
+            }
+            finally
+            {
+                _backPending = false;
+            }
+        });
     }
 }
 #endif
