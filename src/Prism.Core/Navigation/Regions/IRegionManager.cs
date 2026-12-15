@@ -25,7 +25,7 @@ namespace Prism.Navigation.Regions
         /// </summary>
         /// <param name="regionName">The name of the region to add a view to</param>
         /// <param name="view">The view to add to the views collection</param>
-        /// <returns>The RegionManager, to easily add several views. </returns>
+        /// <returns>The current region manager, for chaining.</returns>
         IRegionManager AddToRegion(string regionName, object view);
 
         /// <summary>
@@ -33,23 +33,21 @@ namespace Prism.Navigation.Regions
         /// </summary>
         /// <param name="regionName">The name of the region to add a view to</param>
         /// <param name="viewName">The view to add to the views collection</param>
-        /// <returns>The RegionManager, to easily add several views. </returns>
+        /// <returns>The current region manager, for chaining.</returns>
         IRegionManager AddToRegion(string regionName, string viewName);
 
         /// <summary>
-        /// Associate a view with a region, by registering a type. When the region gets displayed
-        /// this type will be resolved using the ServiceLocator into a concrete instance. The instance
-        /// will be added to the Views collection of the region
+        /// Registers a view for discovery by the named region. The view is resolved through the container
+        /// and added when the region's discovery behavior processes the registration.
         /// </summary>
         /// <param name="regionName">The name of the region to associate the view with.</param>
-        /// <param name="viewName">The name of the view to register with the <see cref="IRegion"/>.</param>
+        /// <param name="viewName">The view's container registration name.</param>
         /// <returns>The <see cref="IRegionManager"/>, for adding several views easily</returns>
         IRegionManager RegisterViewWithRegion(string regionName, string viewName);
 
         /// <summary>
-        /// Associate a view with a region, by registering a type. When the region gets displayed
-        /// this type will be resolved using the ServiceLocator into a concrete instance. The instance
-        /// will be added to the Views collection of the region
+        /// Registers a view for discovery by the named region. The view is resolved through the container
+        /// and added when the region's discovery behavior processes the registration.
         /// </summary>
         /// <param name="regionName">The name of the region to associate the view with.</param>
         /// <param name="viewType">The type of the view to register with the  <see cref="IRegion"/>.</param>

@@ -8,8 +8,9 @@ namespace Prism.Navigation.Regions
     public interface IRegionMemberLifetime
     {
         /// <summary>
-        /// Gets a value indicating whether this instance should be kept-alive upon deactivation.
+        /// Gets whether the region should retain this instance after deactivation.
         /// </summary>
+        /// <value><see langword="true"/> to retain the inactive view in the region; <see langword="false"/> to remove it when the region uses the lifetime behavior.</value>
         bool KeepAlive { get; }
     }
 }
