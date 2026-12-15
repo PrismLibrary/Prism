@@ -1,13 +1,14 @@
 ﻿namespace Prism.Navigation
 {
     /// <summary>
-    /// Interface for objects that require cleanup of resources prior to Disposal
+    /// Provides a cleanup callback for views and view models at a Prism navigation or region teardown boundary.
     /// </summary>
     public interface IDestructible
     {
         /// <summary>
-        /// This method allows cleanup of any resources used by your View/ViewModel 
+        /// Releases resources owned by the view or view model, such as event subscriptions.
         /// </summary>
+        /// <remarks>Deactivation alone need not invoke this method. This contract does not replace IDisposable or transfer ownership of injected services.</remarks>
         void Destroy();
     }
 }

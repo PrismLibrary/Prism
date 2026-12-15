@@ -9,8 +9,13 @@ using Prism.Properties;
 namespace Prism.Commands;
 
 /// <summary>
-/// Provides an implementation of the <see cref="IAsyncCommand"/>
+/// Runs a task from a command binding or an explicit call.
 /// </summary>
+/// <remarks>
+/// By default, the command reports that it cannot execute while its task is running and ignores
+/// another execution request during that time. Enable parallel execution only if the operation can overlap safely.
+/// For cooperative cancellation, use a delegate that accepts and observes a cancellation token.
+/// </remarks>
 public class AsyncDelegateCommand : DelegateCommandBase, IAsyncCommand
 {
     private bool _enableParallelExecution = false;
@@ -44,7 +49,7 @@ public class AsyncDelegateCommand : DelegateCommandBase, IAsyncCommand
     }
 
     /// <summary>
-    /// Creates a new instance of <see cref="DelegateCommand"/> with the <see cref="Func{Task}"/> to invoke on execution
+    /// Creates a new instance of <see cref="AsyncDelegateCommand"/> with the <see cref="Func{Task}"/> to invoke on execution
     /// and a <see langword="Func" /> to query for determining if the command can execute.
     /// </summary>
     /// <param name="executeMethod">The <see cref="Func{Task}"/> to invoke when <see cref="ICommand.Execute"/> is called.</param>
@@ -59,7 +64,7 @@ public class AsyncDelegateCommand : DelegateCommandBase, IAsyncCommand
     }
 
     /// <summary>
-    /// Creates a new instance of <see cref="DelegateCommand"/> with the <see cref="Func{Task}"/> to invoke on execution
+    /// Creates a new instance of <see cref="AsyncDelegateCommand"/> with the <see cref="Func{Task}"/> to invoke on execution
     /// and a <see langword="Func" /> to query for determining if the command can execute.
     /// </summary>
     /// <param name="executeMethod">The <see cref="Func{CancellationToken, Task}"/> to invoke when <see cref="ICommand.Execute"/> is called.</param>
@@ -86,6 +91,9 @@ public class AsyncDelegateCommand : DelegateCommandBase, IAsyncCommand
     ///<summary>
     /// Executes the command.
     ///</summary>
+    /// <param name="cancellationToken">The token for this invocation. When omitted, the configured token factory is used.</param>
+    /// <returns>A task representing this invocation, or an already completed task if overlapping execution is disabled.</returns>
+    /// <remarks>Call <see cref="CanExecute()"/> yourself if you want to honor the availability predicate before invoking this method directly.</remarks>
     public async Task Execute(CancellationToken? cancellationToken = null)
     {
         var token = cancellationToken ?? _getCancellationToken();
@@ -170,10 +178,10 @@ public class AsyncDelegateCommand : DelegateCommandBase, IAsyncCommand
     }
 
     /// <summary>
-    /// Sets the <see cref="CancellationTokenFactory(Func{CancellationToken})"/> based on the specified timeout.
+    /// Configures a fresh cancellation token with the specified timeout for each invocation that does not supply a token.
     /// </summary>
     /// <param name="timeout">A specified timeout.</param>
-    /// <returns>The current instance of <see cref="AsyncDelegateCommand{T}"/>.</returns>
+    /// <returns>The current instance of <see cref="AsyncDelegateCommand"/>.</returns>
     public AsyncDelegateCommand CancelAfter(TimeSpan timeout) =>
         CancellationTokenFactory(() => new CancellationTokenSource(timeout).Token);
 

@@ -8,13 +8,15 @@ namespace Prism.Modularity
     public interface IModule
     {
         /// <summary>
-        /// Used to register types with the container that will be used by your application.
+        /// Registers the module's services and other container entries before the module is initialized.
         /// </summary>
+        /// <param name="containerRegistry">The registry used to add the module's dependencies.</param>
         void RegisterTypes(IContainerRegistry containerRegistry);
 
         /// <summary>
-        /// Notifies the module that it has been initialized.
+        /// Runs after this module's registrations have been applied. Use it for initialization that needs those services.
         /// </summary>
+        /// <param name="containerProvider">The provider used to resolve services during initialization.</param>
         void OnInitialized(IContainerProvider containerProvider);
     }
 }

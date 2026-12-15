@@ -1,6 +1,6 @@
 # Prism
 
-Prism is a framework for building loosely coupled, maintainable, and testable XAML applications. Prism.Core provides shared APIs for MVVM, commands, application events, and dialogs, while the platform packages integrate those APIs with WPF, Avalonia, .NET MAUI, and Uno Platform. Native WinUI support is tracked separately in [PR #3455](https://github.com/PrismLibrary/Prism/pull/3455); a pending integration is not a published package. Platform releases follow separate schedules. Check the package you consume for its supported targets.
+Prism is a framework for building loosely coupled, maintainable, and testable XAML applications. Prism.Core provides shared APIs for MVVM, commands, application events, and dialogs, while the platform packages integrate those APIs with WPF, Avalonia, .NET MAUI, Uno Platform, and native WinUI in Prism 10. Platform releases follow separate schedules. Check the package you consume for its supported targets.
 
 ## Licensing
 
