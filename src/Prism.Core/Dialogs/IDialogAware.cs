@@ -1,30 +1,30 @@
 namespace Prism.Dialogs;
 
 /// <summary>
-/// Provides a way for objects involved in Dialogs to be notified of Dialog activities.
+/// Defines the lifecycle and close-request contract for a dialog view model.
 /// </summary>
 public interface IDialogAware
 {
     /// <summary>
-    /// Evaluates whether the Dialog is in a state that would allow the Dialog to Close
+    /// Determines whether the dialog can close.
     /// </summary>
-    /// <returns><c>true</c> if the Dialog can close</returns>
+    /// <returns><see langword="true"/> to allow close; otherwise, <see langword="false"/> to keep the dialog open.</returns>
     bool CanCloseDialog();
 
     /// <summary>
-    /// Provides a callback to clean up resources or finalize tasks when the Dialog has been closed
+    /// Runs after the dialog closes. Use it to clean up resources owned by the dialog.
     /// </summary>
     void OnDialogClosed();
 
     /// <summary>
-    /// Initializes the state of the Dialog with provided DialogParameters
+    /// Initializes the dialog from the parameters supplied by the caller.
     /// </summary>
-    /// <param name="parameters"></param>
+    /// <param name="parameters">The parameters passed to the dialog service when opening this dialog.</param>
     void OnDialogOpened(IDialogParameters parameters);
 
     /// <summary>
-    /// The <see cref="DialogCloseListener"/> will be set by the <see cref="IDialogService"/> and can be called to
-    /// invoke the close of the Dialog.
+    /// Gets the listener initialized by the dialog service. Invoke it to request closure,
+    /// optionally supplying a result. A request does not bypass <see cref="CanCloseDialog"/>.
     /// </summary>
     DialogCloseListener RequestClose { get; }
 }

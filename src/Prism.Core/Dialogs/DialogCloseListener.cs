@@ -5,8 +5,8 @@ using System.Threading.Tasks;
 namespace Prism.Dialogs;
 
 /// <summary>
-/// This is set by the <see cref="IDialogService"/> on your <see cref="IDialogAware"/> ViewModel. This can then
-/// be invoked by either the DialogService or your code to initiate closing the Dialog.
+/// Requests that the dialog service close a dialog. Access the service-initialized listener through
+/// <see cref="IDialogAware.RequestClose"/>; a default listener is not ready to invoke.
 /// </summary>
 public struct DialogCloseListener
 {
@@ -30,7 +30,7 @@ public struct DialogCloseListener
     }
 
     /// <summary>
-    /// Invokes the initialized delegate with no <see cref="IDialogResult"/>.
+    /// Requests closure with a default <see cref="DialogResult"/>.
     /// </summary>
     public void Invoke() =>
         Invoke(new DialogResult());
@@ -57,7 +57,8 @@ public struct DialogCloseListener
     /// <summary>
     /// Invokes the initialized delegate with the specified <see cref="IDialogResult"/>
     /// </summary>
-    /// <param name="result"></param>
+    /// <param name="result">The dialog outcome, including any parameters to return to the caller.</param>
+    /// <remarks>This method returns no task. Use the dialog service callback to observe completion.</remarks>
     public async void Invoke(IDialogResult result)
     {
         switch(_callback)
