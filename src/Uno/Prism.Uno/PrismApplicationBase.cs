@@ -1,6 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Prism.Common;
 using Prism.Modularity;
 using Prism.Mvvm;
 using Prism.Navigation.Regions;
@@ -15,11 +14,15 @@ namespace Prism
     /// <remarks>
     /// This class must be overridden to provide application specific configuration.
     /// </remarks>
-    public abstract class PrismApplicationBase : Application
+    public abstract partial class PrismApplicationBase : Application
     {
         private readonly IContainerExtension _containerExtension;
         private IHost? _host;
+        private IApplicationBuilder? _builder;
         private IRegionManager? _regionManager;
+#if !WINDOWS
+        private WeakReference<Window>? _closedWindow;
+#endif
 
         /// <summary>Creates the container extension and makes it available through the container locator.</summary>
         protected PrismApplicationBase()
@@ -45,24 +48,41 @@ namespace Prism
         /// </summary>
         protected IRegionManager RegionManager => _regionManager ??= Container.Resolve<IRegionManager>();
 
-        /// <summary>
-        /// Invoked when the application is launched.
-        /// </summary>
-        /// <param name="args">Event data for the event.</param>
-        /// <remarks>If you need to change the behavior here you should override <see cref="Initialize(IApplicationBuilder)"/>.</remarks>
-        protected sealed override void OnLaunched(LaunchActivatedEventArgs args)
+        private void OnWindowClosed(Window window)
         {
-            base.OnLaunched(args);
-            InitializeInternal(this.CreateBuilder(args));
+#if WINDOWS
+            _builder = null;
+#else
+            _closedWindow = new(window);
+            // Uno removes permanently closed windows after the Closed event returns.
+            if (_builder is not null)
+                window.DispatcherQueue.TryEnqueue(() =>
+                {
+                    if (_builder?.Window == window && !global::Uno.UI.ApplicationHelper.Windows.Contains(window))
+                        _builder = null;
+                });
+#endif
         }
 
-        /// <summary>
-        /// Run the initialization process.
-        /// </summary>
-        void InitializeInternal(IApplicationBuilder builder)
+        private void InitializeWindow(LaunchActivatedEventArgs args)
         {
-            ConfigureViewModelLocator();
-            Initialize(builder);
+#if !WINDOWS
+            // Single-window Uno targets hide the window on close and forbid creating a second one.
+            if (_closedWindow?.TryGetTarget(out var previous) == true && global::Uno.UI.ApplicationHelper.Windows.Contains(previous))
+            {
+                InitializeShell(previous);
+                return;
+            }
+#endif
+            if (_host is null)
+            {
+                Initialize(this.CreateBuilder(args));
+                return;
+            }
+
+            var window = new Window();
+            ConfigureWindow(window);
+            InitializeShell(window);
         }
 
         /// <summary>
@@ -128,73 +148,8 @@ namespace Prism
                 .Configure(x => x.ConfigureServices(ConfigureServices)
                     .UseServiceProviderFactory(new PrismServiceProviderFactory(_containerExtension)));
 
-            _containerExtension.RegisterInstance(builder.Window);
-            RegisterRequiredTypes(_containerExtension);
-            RegisterTypes(_containerExtension);
-
-            ConfigureModuleCatalog(Container.Resolve<IModuleCatalog>());
-
-            var regionAdapterMappings = Container.Resolve<RegionAdapterMappings>();
-            ConfigureRegionAdapterMappings(regionAdapterMappings);
-
-            var defaultRegionBehaviors = Container.Resolve<IRegionBehaviorFactory>();
-            ConfigureDefaultRegionBehaviors(defaultRegionBehaviors);
-
-            RegisterFrameworkExceptionTypes();
-
-            var shell = CreateShell();
-
-            if (shell != null)
-            {
-                MvvmHelpers.AutowireViewModel(shell);
-                builder.Window.Content = shell;
-                builder.Window.Activate();
-
-                void FinalizeInitialization()
-                {
-                    Navigation.Regions.RegionManager.SetRegionManager(shell, Container.Resolve<IRegionManager>());
-                    Navigation.Regions.RegionManager.UpdateRegions();
-                    _host = builder.Build();
-                    InitializeModules();
-                    OnInitialized();
-                    if (shell is ILoadableShell loadableShell)
-                        loadableShell.FinishLoading();
-                    MvvmHelpers.ViewAndViewModelAction<IActiveAware>(shell, x => x.IsActive = true);
-                }
-
-                if (shell is FrameworkElement fe)
-                {
-                    void QueueInitialization()
-                    {
-                        // Host configuration can activate WinRT services. Run after XAML's
-                        // Loaded dispatch has returned to avoid nested XAML initialization.
-                        if (!fe.DispatcherQueue.TryEnqueue(FinalizeInitialization))
-                            throw new InvalidOperationException("Unable to queue application initialization on the shell dispatcher.");
-                    }
-
-                    void OnLoaded(object sender, object args)
-                    {
-                        fe.Loaded -= OnLoaded;
-                        QueueInitialization();
-                    }
-
-                    if (fe.IsLoaded)
-                    {
-                        QueueInitialization();
-                    }
-                    else
-                    {
-                        // We need to delay the initialization after the shell has been loaded, otherwise
-                        // the visual tree is not materialized for the RegionManager to be available.
-                        // See https://github.com/PrismLibrary/Prism/issues/2102 for more details.
-                        fe.Loaded += OnLoaded;
-                    }
-                }
-                else
-                {
-                    FinalizeInitialization();
-                }
-            }
+            _builder = builder;
+            InitializeShell(builder.Window);
         }
 
         /// <summary>
@@ -252,7 +207,7 @@ namespace Prism
         protected abstract UIElement CreateShell();
 
         /// <summary>
-        /// Contains actions that should occur last.
+        /// Runs once after the first shell loads, the host is built and modules initialize.
         /// </summary>
         protected virtual void OnInitialized()
         {
